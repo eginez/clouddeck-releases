@@ -8,7 +8,7 @@ Google Cloud machines sit in one searchable table. The whole view can be
 rearranged with a short Lua file that you, or your coding agent, can edit.
 
 It runs on macOS (Apple silicon), Linux (x86_64) and, as a preview, Windows
-(x86_64). It keeps no credentials of its own.
+(x86_64).
 
 ![AWS and Google Cloud instances in one CloudDeck table, grouped by provider](docs/images/multi-provider-light.png)
 
@@ -35,9 +35,8 @@ CloudDeck shows them all together.
 - **One search across all of them.** `state:running`, `type:t3.*`,
   `tag:Team=payments` and plain words work the same way whatever cloud a
   machine lives in.
-- **Your sign-ins, not ours.** Each provider uses the credentials you already
-  have: AWS profiles and SSO from `~/.aws/config`, and your Google Cloud
-  sign-in. A region or project that fails doesn't hide the others.
+- **One failure doesn't hide the rest.** A region, project or provider that
+  fails to load shows as failed; everything else stays on screen.
 - **Same commands everywhere.** Copy an ID, open the console, or connect to a
   machine, all with the same shortcuts and wording for every provider.
 
