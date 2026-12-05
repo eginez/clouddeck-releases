@@ -10,6 +10,8 @@ rearranged with a short Lua file that you, or your coding agent, can edit.
 It runs on macOS (Apple silicon), Linux (x86_64) and, as a preview, Windows
 (x86_64). It keeps no credentials of its own.
 
+![AWS and Google Cloud instances in one CloudDeck table, grouped by provider](docs/images/multi-provider-light.png)
+
 This repository is CloudDeck's public home: downloads, license, website and
 user docs.
 
@@ -39,6 +41,8 @@ CloudDeck shows them all together.
 - **Same commands everywhere.** Copy an ID, open the console, or connect to a
   machine, all with the same shortcuts and wording for every provider.
 
+![The same mixed fleet in the dark theme](docs/images/multi-provider-dark.png)
+
 The provider API is documented in [docs/extensions.md](docs/extensions.md).
 Installing third-party plugins is still switched off.
 
@@ -50,8 +54,32 @@ CloudDeck's window is described by an `init.lua` file in your config folder.
 Save it and the window updates live. If an edit has a mistake, CloudDeck
 keeps the last working version and writes the error next to the file.
 
+| Default window | After a few lines of Lua |
+| --- | --- |
+| ![Default layout: sidebar, table, inspector on the right](docs/images/view-default.png) | ![Lua layout: no sidebar, rows grouped by zone, inspector docked below](docs/images/view-lua.png) |
+
+The right-hand window comes from this `init.lua`: sidebar removed, fewer
+columns, rows grouped by location and the inspector docked under the table.
+
 ```lua
--- Put the inspector beside the table instead of below it
+-- Drop the sidebar and dock the inspector under the table
+cd.layout(ui.column {
+    ui.part("toolbar"),
+    ui.row { ui.column { ui.part("table"), ui.part("inspector") } },
+    ui.part("status_bar"),
+})
+
+cd.table({
+    columns = { "name", "state", "type", "location", "private_ip" },
+    sort = { column = "name", descending = false },
+    group_by = "location",
+})
+```
+
+More of what the file can do:
+
+```lua
+-- Or keep the inspector beside the table, as in the default window
 cd.layout(ui.column {
     ui.part("toolbar"),
     ui.row { ui.part("table"), ui.part("inspector") },
