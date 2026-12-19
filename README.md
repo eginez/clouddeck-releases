@@ -47,8 +47,6 @@ Installing third-party plugins is still switched off.
 
 ## A view you write in Lua
 
-*Coming in the next release.*
-
 CloudDeck's window is described by an `init.lua` file in your config folder.
 Save it and the window updates live. If an edit has a mistake, CloudDeck
 keeps the last working version and writes the error next to the file.

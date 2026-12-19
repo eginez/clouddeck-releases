@@ -65,8 +65,8 @@ On the Connect screen, the title is `No AWS profiles detected`, with:
 > Sign in through your browser, then rescan to pick up the profile.
 
 Check that `~/.aws/config` contains a `[profile <name>]` section. If your
-profiles live somewhere else, set `Settings > Amazon Web Services > AWS config file`
-to that file. Then choose `Rescan`. If the file cannot be read, CloudDeck shows
+profiles live somewhere else, set `Settings > Amazon Web Services > Config folder`
+to that folder. Then choose `Rescan`. If the file cannot be read, CloudDeck shows
 `Could not read AWS profiles:` followed by the reason.
 
 A profile you used before may have been removed from the file. Choose another
@@ -100,6 +100,23 @@ or VPN.
 ## Throttled requests
 
 > AWS is limiting requests from this account. Wait a moment, then retry.
+
+## Windows update could not finish
+
+Start CloudDeck again from the original portable executable. If activation
+failed, CloudDeck still opens the previous version and shows the update error.
+Starting with CloudDeck 0.4.1, the app clears the failed update reservation
+once Windows releases the updater. You can retry without removing files by
+hand. The next attempt rebuilds the inactive release, not the one you are
+running. If an older version still cannot update, extract the new release ZIP
+into a fresh directory and start it there.
+
+After the first update, the original portable executable is a dispatcher, not
+the running app. It reads the slot number from `.clouddeck-versions/active`,
+starts that slot's `clouddeck.exe` with the original arguments, and returns its
+exit status. Each slot supplies its own app and bundled extensions; subsequent
+updates do not need to rewrite the dispatcher. Future releases must keep this
+launch contract compatible with already-installed dispatchers.
 
 ## Some regions failed
 

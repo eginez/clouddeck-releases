@@ -1,9 +1,9 @@
 # Provider extensions: host notes
 
-Extensions are native libraries (`.so` on Linux, `.dylib` on macOS) loaded at runtime from
-`~/.config/clouddeck/extensions/<id>/`, next to an `extension.toml`. There is no sandbox: an
-extension runs with the user's permissions. Capabilities in the manifest are declarations the
-user must also grant; they limit what the host's helpers do, not what the library can do itself.
+Extensions are native libraries (`.so` on Linux, `.dylib` on macOS, `.dll` on Windows)
+loaded at runtime from a folder containing an `extension.toml`. There is no sandbox: an
+extension runs with the user's permissions. Capabilities in the manifest limit what the
+host's helpers do, not what the library can do itself.
 
 ## Writing an extension
 
@@ -12,7 +12,7 @@ you build against:
 
 ```toml
 [dependencies]
-clouddeck-extension-api = { git = "https://github.com/eginez/clouddeck", tag = "extension-api-v1" }
+clouddeck-extension-api = { git = "https://github.com/eginez/clouddeck", tag = "extension-api-v10" }
 ```
 
 - There is one tag per API version: `extension-api-v<N>`, where `<N>` is `API_VERSION` in
@@ -25,16 +25,40 @@ clouddeck-extension-api = { git = "https://github.com/eginez/clouddeck", tag = "
 - The host creates one `Extension` per loaded library, on its first call. It calls
   `Extension::provider(id)` on every request, and the returned provider is dropped when that request
   ends. A provider therefore starts with no state on each call. Anything that must survive between
-  calls (a token cache, a client, a session) belongs in the `Extension` struct, which is shared by all
-  calls and must be `Send + Sync`.
+  calls (a token cache, a client, a session, or cached dynamic `Actions::options()` results)
+  belongs in the `Extension` struct, which is shared by all calls and must be `Send + Sync`.
 
 ## The Provider traits
 
-`Provider` is split into four traits in `clouddeck-provider-api`. `Browse` (connections, dimensions,
+`Provider` is split into six traits in `clouddeck-provider-api`. `Browse` (connections, dimensions,
 kinds, list, describe, console_url, fields, inspector) is required and is the supertrait of `Provider`.
-`Auth` and `Config` are optional: `Provider::auth()` and `Provider::config()` return `None` by default,
-and the host then behaves as if the provider had no sign-in and no settings. Return `Some(self)` from
-those accessors to opt in. The wire methods and their names are unchanged by the split.
+`Auth`, `Config`, `Actions` and `Pricing` are optional: `Provider::auth()`, `Provider::config()`,
+`Provider::actions()` and `Provider::pricing()` return `None` by default, and the host then behaves as
+if the provider had no sign-in, no settings, no actions and no prices. Return `Some(self)` from those accessors to opt in.
+
+`Actions` exposes `actions`, `prefill`, `options`, `validate` and `run` using request structs
+(`PrefillRequest`, `OptionsRequest`, `ValidateRequest`, `RunRequest`) and returning `RunOutcome`
+(`Single(ActionOutput)` or `Batch(Vec<ActionResult>)`). Because `Extension::provider(id)` returns a
+fresh provider per call, cache expensive dynamic `options()` lookups on the shared `Extension`
+struct rather than on the provider value.
+
+### Pricing
+
+`Pricing::prices(cx, &PricingRequest)` returns hourly prices for what the provider can launch, as a
+map from choice id to `Price` (`amount`, `currency`, `unit`, optional `basis` such as "on-demand
+Linux"). For instance types the choice id is the instance type name, which is the option value the
+launch form uses. `PricingRequest` carries the connection, the kind and, when prices differ by
+region, the region. Leave out choices you have no price for; a provider that quotes no prices keeps
+`pricing()` as `None`, and the form then shows no price. An error means no prices, never a
+placeholder.
+
+The host owns the cache, so a provider keeps none. Prices are stored under the host's data directory
+per provider, connection, region and kind, and are good for seven days. A fresh entry is served with
+no provider call. An expired one is served at once and refreshed on a background thread, one refresh
+at a time per key; a failed refresh keeps the old prices. The launch form appends the price to the
+option's detail text (for example `$0.0416/hr`) for every option whose value has a price. The first
+fetch for a key happens while the form loads that argument's options; if it fails the options show
+without prices.
 
 ## Boundary format
 
@@ -44,8 +68,15 @@ those accessors to opt in. The wire methods and their names are unchanged by the
 - Fields are named on the wire, so unknown fields are ignored and missing fields take their serde
   default. `#[serde(skip_serializing_if)]`, `#[serde(flatten)]`, `#[serde(untagged)]` and tagged
   enums all work on types that cross the boundary.
-- Host and extension are built against the same `API_VERSION`, which is 7 for this format.
+- Host and extension are built against the same `API_VERSION`, which is 11 for this format.
   Manifests and host state files are still JSON and TOML and are unaffected.
+- Rows cross the boundary as `Resource` (`id`, `name`, `state`, `region`, `location`, `created`,
+  `labels` and `fields: BTreeMap<FieldId, Value>`). `Browse::describe` returns a `Resource` and
+  `Browse::console_url` takes `&Resource`.
+- Kind id `vm` (`CommonKind::Vm`) carries the common fields `type`, `private_ip` and `public_ip`.
+  A field id is either a Resource header name, a common field of a common kind, or prefixed with
+  the provider id and a dot, for example `aws.vpc`. The host refuses a provider whose kind or field
+  ids break these rules, naming the id.
 
 ## Loading
 
@@ -69,9 +100,14 @@ those accessors to opt in. The wire methods and their names are unchanged by the
 - First-party extensions ship in `extensions-bundled` beside the executable (inside the macOS app
   at `Contents/PlugIns/extensions-bundled`). Only ids in `FIRST_PARTY_BUNDLED` are accepted there.
 - They get bundled trust: the external-extensions gate and capability grants do not apply.
-- Location check: every folder from `extensions-bundled` down to the library, and the library
-  itself, must be owned by the user running CloudDeck or by root, and must not be writable by
-  group or others. Folders above `extensions-bundled` are not checked.
+- On macOS and Linux, every folder from `extensions-bundled` down to the library, and the
+  library itself, must be owned by the user running CloudDeck or by root and must not be
+  writable by group or others. Folders above `extensions-bundled` are not checked.
+- On Windows, the ZIP ships `extensions-bundled/<id>/<id>.dll` beside `clouddeck.exe`. Extract it
+  into a private folder on a fixed local NTFS volume. CloudDeck checks ownership and permissions
+  along the path, refuses junctions and other reparse points, and holds the checked files open
+  while loading. If it refuses a path, reinstall into a trusted folder rather than loosening
+  permissions. See [Windows extension trust](design/windows-extension-trust.md).
 - Threat model: this protects against other local users planting a library. It does not protect
   against code already running as the same user, which could equally replace the `clouddeck`
   executable. Root ownership is not required because the in-app updater runs as the user and
@@ -101,7 +137,7 @@ that second rename fails. A `state.json` in the archive is ignored.
   is refused. Rerun with `--accept-new-key <base64>` only after you have checked the change; that
   disables the extension until you enable it again.
 - Installed extensions start disabled. `enable` is refused in this build: enabling external
-  extensions stays off until security review B (clouddeck-rs-7ah1) closes.
+  extensions stays off until security review B closes.
 - `remove` deletes the folder and keeps the author key pin, so a reinstall cannot silently change
   keys. Enable, disable, install, update and remove take effect on restart.
 - To reset the pin on purpose, run `remove <id>`, then delete
@@ -236,9 +272,11 @@ Each extension sees only its own declared keys through `Host::setting(key)`;
 a key it did not declare, or another extension's key, returns `None`. Values are stored in the host
 settings file under `providers.<extension id>.<key>`, and a missing value falls back to the default.
 
-The host checks the manifest against `settings()` when the library loads. On a mismatch it logs the
-difference and uses the manifest's copy. When the user changes a setting, the host calls
-`settings_changed` with the changed keys, so the provider can drop caches built from them.
+The host checks the manifest against `settings()` when the library loads. It refuses an extension
+whose settings cannot be read or do not match. Extension authors can use
+`conformance::check_manifest_settings` with the definitions from `Config::settings()` and the manifest.
+When the user changes a setting, the host calls `settings_changed` with the changed keys, so the
+provider can drop caches built from them.
 
 ## Onboarding
 
