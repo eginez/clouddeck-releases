@@ -1,11 +1,10 @@
 # CloudDeck
 
-**Every cloud, one window. Shaped the way you work.**
+**All your AWS and Google Cloud instances in one window.**
 
-CloudDeck is a fast, native desktop app for finding and inspecting your cloud
-instances. It loads several cloud providers side by side, so your AWS and
-Google Cloud machines sit in one searchable table. The whole view can be
-rearranged with a short Lua file that you, or your coding agent, can edit.
+Search, inspect, start and stop machines across accounts, projects and regions,
+in a fast native desktop app. Reshape the window with a short Lua file that you,
+or your coding agent, can edit.
 
 It runs on macOS (Apple silicon), Linux (x86_64) and, as a preview, Windows
 (x86_64).
@@ -22,6 +21,10 @@ user docs.
 - **Any platform:** grab a build from the [Releases](https://github.com/eginez/clouddeck-releases/releases) page.
   The app's updater checks here too.
 
+The macOS app is not notarized yet. If macOS blocks the first launch of a build you
+downloaded by hand, open System Settings → Privacy & Security and choose Open Anyway.
+The Homebrew cask does this for you.
+
 Want to look around first? Run `clouddeck --demo` for fake data and no cloud account.
 
 ## Many providers, one table
@@ -35,10 +38,8 @@ CloudDeck shows them all together.
 - **One search across all of them.** `state:running`, `type:t3.*`,
   `tag:Team=payments` and plain words work the same way whatever cloud a
   machine lives in.
-- **One failure doesn't hide the rest.** A region, project or provider that
-  fails to load shows as failed; everything else stays on screen.
-- **Same commands everywhere.** Copy an ID, open the console, or connect to a
-  machine, all with the same shortcuts and wording for every provider.
+- **Same inspector, any cloud.** A Compute Engine VM reads like an EC2 instance, and
+  you copy an ID or open the console the same way for both.
 
 ![The same mixed fleet in the dark theme](docs/images/multi-provider-dark.png)
 
@@ -110,15 +111,23 @@ cd.keymap.set("secondary-c", "resource.copy_id", { context = "InstanceTable" })
 
 - **Layout, columns, saved views, inspector sections, theme and key bindings**
   all live in that one file.
-- **Built for coding agents.** `clouddeck docs` writes an `AGENTS.md` and a
-  typed `cd.d.luau` next to your config, so an agent can read what's
-  possible and edit the file for you. `clouddeck check` validates a config
-  without opening the window.
-- **Safe by design.** The config runs in a sandboxed Luau interpreter, capped
-  at one second and 64 MB. It describes the view; it cannot touch your files, your
-  network or your cloud.
-- **Easy to undo.** Every working version is saved, and a reset keeps a
-  timestamped copy of your file before restoring the defaults.
+- **Live.** Save the file and the window updates. A mistake keeps the last working
+  version.
+- **Undoable.** Every working version is saved. `clouddeck rollback` lists and restores
+  them.
+- **Shareable.** `clouddeck import <git url>` tries someone else's config, and keeps
+  yours to go back to.
+
+## A command line made for your agent
+
+Say how you want the window to look. Your agent uses the `clouddeck` CLI to learn the
+config, write it and check its own work, without opening the app.
+
+| Command | What the agent gets |
+| --- | --- |
+| `clouddeck docs` | An `AGENTS.md` guide and typed `cd.d.luau` next to your config |
+| `clouddeck fields`, `clouddeck commands` | The provider fields it can use and the commands it can bind to keys |
+| `clouddeck check --json` | Each mistake with its file, line and a clear message, so it can fix it and try again |
 
 ## License and docs
 
