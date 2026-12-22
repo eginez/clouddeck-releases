@@ -18,6 +18,8 @@ user docs.
 
 - **macOS:** `brew install --cask eginez/clouddeck/clouddeck`
 - **Linux:** `brew install eginez/clouddeck/clouddeck`
+- **Windows (preview):** `scoop bucket add clouddeck https://github.com/eginez/clouddeck-releases`,
+  then `scoop install clouddeck/clouddeck`
 - **Any platform:** grab a build from the [Releases](https://github.com/eginez/clouddeck-releases/releases) page.
   The app's updater checks here too.
 

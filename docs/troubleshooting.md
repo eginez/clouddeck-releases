@@ -65,8 +65,9 @@ On the Connect screen, the title is `No AWS profiles detected`, with:
 > Sign in through your browser, then rescan to pick up the profile.
 
 Check that `~/.aws/config` contains a `[profile <name>]` section. If your
-profiles live somewhere else, set `Settings > Amazon Web Services > Config folder`
-to that folder. Then choose `Rescan`. If the file cannot be read, CloudDeck shows
+profiles live somewhere else, set `Config folder` on the welcome window, or
+`Settings > Amazon Web Services > Config folder`, to that folder. You can type or paste
+its path, or the path of its `config` or `credentials` file. Then choose `Rescan`. If the file cannot be read, CloudDeck shows
 `Could not read AWS profiles:` followed by the reason.
 
 A profile you used before may have been removed from the file. Choose another
@@ -117,6 +118,24 @@ starts that slot's `clouddeck.exe` with the original arguments, and returns its
 exit status. Each slot supplies its own app and bundled extensions; subsequent
 updates do not need to rewrite the dispatcher. Future releases must keep this
 launch contract compatible with already-installed dispatchers.
+
+## Running CloudDeck from a Windows terminal
+
+Release builds of `clouddeck.exe` use the Windows GUI subsystem so launching the
+app from the desktop or Start menu does not open a console window. Because
+Windows shells do not wait for GUI programs, `cmd.exe` and PowerShell return
+the prompt immediately instead of blocking until `clouddeck.exe` finishes.
+
+Command-line commands (`--version`, `--help`, `check`, `providers`,
+`extension list`, and the rest) still attach to the terminal they were started
+from and work normally when output is piped or redirected. To make a Windows
+shell wait for a CLI command to finish and inspect its output or exit status:
+
+- **Pipe or redirect output**: `clouddeck.exe --version | Out-String` in
+  PowerShell, `clouddeck.exe --version | more` in `cmd.exe`, or redirect with
+  `> version.txt`.
+- **Wait explicitly**: `Start-Process -Wait -NoNewWindow -FilePath .\clouddeck.exe -ArgumentList '--version'`
+  in PowerShell, or `start /wait "" clouddeck.exe --version` in `cmd.exe`.
 
 ## Some regions failed
 

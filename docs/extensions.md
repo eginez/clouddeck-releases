@@ -104,9 +104,12 @@ without prices.
   library itself, must be owned by the user running CloudDeck or by root and must not be
   writable by group or others. Folders above `extensions-bundled` are not checked.
 - On Windows, the ZIP ships `extensions-bundled/<id>/<id>.dll` beside `clouddeck.exe`. Extract it
-  into a private folder on a fixed local NTFS volume. CloudDeck checks ownership and permissions
-  along the path, refuses junctions and other reparse points, and holds the checked files open
-  while loading. If it refuses a path, reinstall into a trusted folder rather than loosening
+  into a private folder on a fixed local NTFS volume. When locating `extensions-bundled`,
+  CloudDeck resolves only the running executable's path once (so starting through a directory
+  junction or an executable symlink still finds the real installation folder), and then checks
+  ownership and permissions along the resolved path, refuses junctions and other reparse points,
+  and holds the checked files open while loading. User-installed extension folders are not resolved
+  this way. If it refuses a path, reinstall into a trusted folder rather than loosening
   permissions. See [Windows extension trust](design/windows-extension-trust.md).
 - Threat model: this protects against other local users planting a library. It does not protect
   against code already running as the same user, which could equally replace the `clouddeck`
@@ -263,8 +266,11 @@ max = 120
 Kinds are `text`, `path`, `folder`, `bool`, `number` (with optional `min`/`max`), `duration_secs` (whole
 seconds, optional `min`/`max`), `choice` (with `options = [{ value = "...", label = "..." }]`), and
 `secret`. A `folder` is a directory: empty means unset, and otherwise it is an absolute path or starts
-with `~/`. The host expands `~/` before the extension reads it, and the Settings window shows
-"Folder not found" when the directory is missing without refusing the value. A `secret` is declared only so the host can refuse it: it has no default, and this build
+with `~/`. The host expands `~/` before the extension reads it. A typed or pasted path may be
+quoted or start with `~\`, and the host stores it unquoted with `~/`. A missing directory is flagged
+without refusing the value. To offer the folder on the welcome window too, set
+`onboarding.folder_setting` to its key; `onboarding.folder_files` lists file names of which a usable
+folder has at least one, and a typed path to one of them stands for its folder. A `secret` is declared only so the host can refuse it: it has no default, and this build
 has no secret store to save it in.
 
 Keys use lowercase letters, digits, `_`, `.` and `-`; the `clouddeck.` prefix is reserved for the host.
