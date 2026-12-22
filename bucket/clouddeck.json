@@ -1,0 +1,35 @@
+{
+    "version": "0.5.1",
+    "description": "Browse and manage AWS and Google Cloud instances",
+    "homepage": "https://clouddeck.dev",
+    "license": {
+        "identifier": "PolyForm-Small-Business-1.0.0",
+        "url": "https://github.com/eginez/clouddeck-releases/blob/main/LICENSE.md"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/eginez/clouddeck-releases/releases/download/v0.5.1/clouddeck-0.5.1-windows-x86_64.zip",
+            "hash": "f7210d3b7a3d92baebf6eb6f23678467efe4577250712ab9f711b99704f36a8b"
+        }
+    },
+    "bin": "clouddeck.exe",
+    "shortcuts": [
+        [
+            "clouddeck.exe",
+            "CloudDeck"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/eginez/clouddeck-releases"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/eginez/clouddeck-releases/releases/download/v$version/clouddeck-$version-windows-x86_64.zip",
+                "hash": {
+                    "url": "$url.sha256"
+                }
+            }
+        }
+    }
+}
