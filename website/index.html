@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CloudDeck: every cloud in one window, shaped the way you work</title>
-  <meta name="description" content="CloudDeck is a fast, native desktop app that puts your AWS and Google Cloud instances in one searchable table. Rearrange the whole window with a short Lua file that you, or your coding agent, can edit.">
+  <title>CloudDeck: all your AWS and Google Cloud instances in one window</title>
+  <meta name="description" content="CloudDeck is a fast, native desktop app that puts your AWS and Google Cloud instances in one searchable table. Start, stop and inspect them there, and rearrange the whole window with a short Lua file that you, or your coding agent, can edit.">
   <link rel="canonical" href="https://clouddeck.dev/">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-64.png" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CloudDeck">
-  <meta property="og:title" content="CloudDeck: every cloud in one window, shaped the way you work">
-  <meta property="og:description" content="AWS and Google Cloud in one native window. Rearrange it with a few lines of Lua.">
+  <meta property="og:title" content="CloudDeck: all your AWS and Google Cloud instances in one window">
+  <meta property="og:description" content="Search, inspect, start and stop machines in one fast, native app. Rearrange it with a few lines of Lua.">
   <meta property="og:url" content="https://clouddeck.dev/">
   <meta property="og:image" content="https://clouddeck.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CloudDeck: every cloud in one window, shaped the way you work">
-  <meta name="twitter:description" content="AWS and Google Cloud in one native window. Rearrange it with a few lines of Lua.">
+  <meta name="twitter:title" content="CloudDeck: all your AWS and Google Cloud instances in one window">
+  <meta name="twitter:description" content="Search, inspect, start and stop machines in one fast, native app. Rearrange it with a few lines of Lua.">
   <meta name="twitter:image" content="https://clouddeck.dev/assets/og-image.png">
   <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -37,18 +37,18 @@
   <main>
     <section class="hero">
       <p class="eyebrow"><img class="logo" src="assets/aws-ec2.svg" alt="" width="22" height="22"><img class="logo" src="assets/gcp-compute-engine.svg" alt="" width="22" height="22"> AWS and Google Cloud, side by side</p>
-      <h1>Every cloud, one window. Shaped the way you work.</h1>
-      <p class="lead">CloudDeck is a fast, native desktop app for finding and inspecting your cloud instances. Your AWS and Google Cloud machines land in one searchable table, and a short Lua file rearranges the whole view.</p>
+      <h1>All your AWS and Google Cloud instances in one window</h1>
+      <p class="lead">Search, inspect, start and stop machines across accounts, projects and regions, in a fast native desktop app. Reshape the window with a short Lua file.</p>
       <p class="actions">
-        <a class="button" href="https://github.com/eginez/clouddeck-releases/releases/latest">Download</a>
+        <a class="button" href="#install">Get CloudDeck</a>
         <a class="button secondary" href="#customize">See the Lua config</a>
       </p>
-      <p class="try">macOS, Linux and Windows (preview). No account handy? <code>clouddeck --demo</code></p>
+      <p class="brew">macOS: <code>brew install --cask eginez/clouddeck/clouddeck</code></p>
+      <p class="try">macOS, Linux and Windows (preview). <a href="https://github.com/eginez/clouddeck-releases/releases/latest">Latest release</a>. No account handy? <code>clouddeck --demo</code></p>
       <picture class="shot hero-shot">
         <source srcset="assets/shots/hero-dark.webp" media="(prefers-color-scheme: dark)">
         <img src="assets/shots/hero-light.webp" alt="CloudDeck showing one table of AWS and Google Cloud instances, with state, type and provider filters in the sidebar" width="2000" height="1229">
       </picture>
-      <p class="caption">The real app, running on demo data.</p>
     </section>
 
     <section id="multicloud" class="band">
@@ -68,10 +68,6 @@
         <figure>
           <div class="shot"><img src="assets/shots/multi-search.webp" alt="Search narrowing the table with a field filter" width="2000" height="1254" loading="lazy"></div>
           <figcaption><b>One search for every cloud.</b> <code>provider:gcp state:running</code>, <code>type:t3.*</code>, <code>tag:Team=payments</code> and plain words work the same everywhere, with live suggestions.</figcaption>
-        </figure>
-        <figure>
-          <div class="shot"><img src="assets/shots/multi-failed.webp" alt="One region marked as failed while every other row stays on screen" width="2000" height="1254" loading="lazy"></div>
-          <figcaption><b>One failure doesn't hide the rest.</b> A region, project or provider that fails to load is marked failed; everything else stays on screen.</figcaption>
         </figure>
         <figure>
           <div class="shot"><img src="assets/shots/multi-inspector-aws.webp" alt="The inspector open on an AWS instance: state, network, security groups and tags" width="2000" height="1254" loading="lazy"></div>
@@ -164,24 +160,42 @@
       <div class="agents">
         <div>
           <p class="kicker">Built for coding agents</p>
-          <h3 style="font-size:28px">Ask your agent to change the window</h3>
-          <p style="color:var(--muted)"><code>clouddeck docs</code> writes an <code>AGENTS.md</code> and typed <code>cd.d.luau</code> next to your config, so an agent knows every call, column and command. <code>clouddeck check</code> validates the file without opening the window and points at the exact line when something is wrong. Add <code>--json</code> for tools.</p>
+          <h3>A command line made for your agent</h3>
+          <p>Say how you want the window to look. Your agent uses the <code>clouddeck</code> CLI to learn the config, write it and check its own work, without opening the app.</p>
+          <dl class="cli">
+            <dt><code>clouddeck docs</code></dt>
+            <dd>Writes an <code>AGENTS.md</code> guide and typed <code>cd.d.luau</code> next to your config.</dd>
+            <dt><code>clouddeck fields</code> <code>clouddeck commands</code></dt>
+            <dd>List the provider fields it can use and the commands it can bind to keys.</dd>
+            <dt><code>clouddeck check --json</code></dt>
+            <dd>Returns each mistake with its file, line and a clear message, so the agent can fix it and try again.</dd>
+          </dl>
         </div>
-        <div class="term" role="img" aria-label="Terminal running clouddeck docs and clouddeck check">
+        <div class="term" role="img" aria-label="An agent runs clouddeck check --json, gets an error listing the valid group_by values, fixes the config and passes the check">
           <div class="bar"><i></i><i></i><i></i></div>
-<pre><span class="p">$</span> clouddeck docs
-~/.config/clouddeck/AGENTS.md
-~/.config/clouddeck/cd.d.luau
+<pre><span class="p"># "Add a view for the payments team, grouped by region"</span>
+<span class="p">$</span> clouddeck check --json
+{
+  "ok": <span class="err">false</span>,
+  "dir": "/Users/you/.config/clouddeck",
+  "calls": null,
+  "errors": [
+    {
+      "message": "cd.view: unknown group_by \"region\"; known: none, location, state, type, provider",
+      "call": "cd.view",
+      "file": "init.lua",
+      "line": 1
+    }
+  ]
+}
+<span class="p"># The agent switches to group_by = "location"</span>
 <span class="p">$</span> clouddeck check
-<span class="ok">ok</span>: 4 calls admitted from ~/.config/clouddeck
-<span class="p">$</span> clouddeck check
-<span class="err">init.lua:2</span>: cd.layout: the root must be ui.column{ toolbar, row, status_bar }</pre>
+<span class="ok">ok</span>: 1 call admitted from /Users/you/.config/clouddeck</pre>
         </div>
       </div>
 
-      <div class="grid4" style="margin-top:32px">
+      <div class="grid3" style="margin-top:32px">
         <div class="card"><h3>Live</h3><p>Save the file and the window updates. A mistake keeps the last working version and writes the error next to the file.</p></div>
-        <div class="card"><h3>Sandboxed</h3><p>The config runs in a Luau sandbox capped at one second and 64 MB. It describes the view; it can't touch your files, network or cloud.</p></div>
         <div class="card"><h3>Undoable</h3><p>Every working version is saved. <code>clouddeck rollback</code> lists and restores them.</p></div>
         <div class="card"><h3>Shareable</h3><p><code>clouddeck import &lt;git url&gt;</code> tries someone else's config, and keeps yours to go back to.</p></div>
       </div>
@@ -206,13 +220,6 @@
         </div>
         <div class="shot"><img src="assets/shots/palette.webp" alt="Command palette listing commands with their shortcuts" width="2000" height="1254" loading="lazy"></div>
       </article>
-      <article class="feature">
-        <div class="copy">
-          <h3>Right on the row</h3>
-          <p>Right-click any instance to copy its ID or addresses, or open it in its cloud console. The same menu on every provider.</p>
-        </div>
-        <div class="shot"><img src="assets/shots/rowmenu.webp" alt="Row context menu with copy and open-in-console actions" width="2000" height="1254" loading="lazy"></div>
-      </article>
     </section>
 
     <section id="install" class="band install">
@@ -220,11 +227,11 @@
         <p class="kicker">Install</p>
         <h2>Get CloudDeck</h2>
       </div>
-      <div class="grid2">
+      <div class="grid3">
         <div class="card">
           <h3>macOS (Apple silicon)</h3>
           <pre><code>brew install --cask eginez/clouddeck/clouddeck</code></pre>
-          <p class="note">Or the disk image from <a href="https://github.com/eginez/clouddeck-releases/releases/latest">Releases</a>. Not notarized yet: the first time, right-click CloudDeck and choose Open. The cask does this for you.</p>
+          <p class="note">Or the disk image from <a href="https://github.com/eginez/clouddeck-releases/releases/latest">Releases</a>. Not notarized yet: if macOS blocks the first launch, open System Settings → Privacy &amp; Security and choose Open Anyway. The cask does this for you.</p>
         </div>
         <div class="card">
           <h3>Linux (x86_64)</h3>
@@ -234,14 +241,6 @@
         <div class="card">
           <h3>Windows (x86_64)<span class="preview">Preview</span></h3>
           <p class="note">Download the zip from <a href="https://github.com/eginez/clouddeck-releases/releases/latest">Releases</a>, unzip it into a folder you own and run <code>clouddeck.exe</code>. Not code-signed yet, so SmartScreen may ask first.</p>
-        </div>
-        <div class="card">
-          <h3>What you need</h3>
-          <ul class="needs">
-            <li><b>AWS:</b> a profile in <code>~/.aws/config</code> and <code>ec2:DescribeInstances</code>.</li>
-            <li><b>Google Cloud:</b> run <code>gcloud auth application-default login</code> once.</li>
-            <li><b>Neither yet:</b> <code>clouddeck --demo</code>.</li>
-          </ul>
         </div>
       </div>
       <p class="closing">More clouds and services coming.</p>
