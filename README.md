@@ -1,8 +1,8 @@
 # CloudDeck
 
-**All your AWS and Google Cloud instances in one window.**
+**Your AWS and Google Cloud instances in one window.**
 
-Search, inspect, start and stop machines across accounts, projects and regions,
+Search, inspect, start and stop machines across both clouds and many regions,
 in a fast native desktop app. Reshape the window with a short Lua file that you,
 or your coding agent, can edit.
 
@@ -32,7 +32,9 @@ Want to look around first? Run `clouddeck --demo` for fake data and no cloud acc
 ## Many providers, one table
 
 Most consoles show you one cloud, one account and one region at a time.
-CloudDeck shows them all together.
+CloudDeck shows an AWS account and a Google Cloud project together, across the
+regions you choose. Switch account or project with ⌘P (Ctrl+P on Linux and
+Windows). Showing several accounts at once is what we are building next.
 
 - **Providers are plugins.** AWS and Google Cloud ship as built-in extensions
   and load at the same time. An instance from either cloud lands in the same
