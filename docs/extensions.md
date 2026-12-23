@@ -89,11 +89,12 @@ without prices.
 - A library that reports `panic=abort` is refused. Panics must unwind so they can be turned into
   provider errors at the boundary.
 - Updates and removals take effect on restart. Libraries are never unloaded.
-- Crash-loop guard: a library that is loaded is recorded as a pending launch until the host calls
-  `ProviderRegistry::shutdown` on a clean exit. A session that ends without that call (a crash, a
-  force-quit, a kill) counts as a crash against every extension loaded in it. After two such
-  sessions in a row the extension is disabled. The app quit path must call
-  `ProviderRegistry::shutdown` once it adopts the registry.
+- Crash-loop guard: a load is recorded as a pending launch until the library answers its first
+  call, which also clears the crash count. A session that ends before that answer (a crash, a
+  force-quit, a kill) counts as a crash, unless the app quit cleanly through
+  `ProviderRegistry::shutdown`. After two such sessions in a row the extension is disabled and
+  its library is not loaded. The first-run and Plugins windows then offer "Turn back on", which
+  clears the count and loads it again.
 
 ## Bundled extensions
 
