@@ -111,6 +111,42 @@ cd.theme({ dark = { accent = "#5b8def" } })
 cd.keymap.set("secondary-c", "resource.copy_id", { context = "InstanceTable" })
 ```
 
+### Your own panels
+
+Put live counts, tables and buttons anywhere in the window. This strip above the table
+counts running and stopped machines; click a count to filter the table to it.
+
+```lua
+cd.panel("summary", {
+    render = function(ctx)
+        local running = cd.query { where = "state:running", count = true }
+        local stopped = cd.query { where = "state:stopped", count = true }
+        return ui.row {
+            ui.tiles {
+                { label = "Running", value = running, color = "run", run = { search = "state:running" } },
+                { label = "Stopped", value = stopped, run = { search = "state:stopped" } },
+                grow = true,
+            },
+            ui.button { ui.text("Copy ID"), run = "resource.copy_id" },
+            gap = 12,
+            padding = 12,
+        }
+    end,
+})
+
+cd.layout(ui.column {
+    ui.part("toolbar"),
+    ui.panel("summary", { size = 100 }),
+    ui.row { ui.part("sidebar"), ui.part("table"), ui.part("inspector") },
+    ui.part("status_bar"),
+})
+```
+
+Panels can't reach your files, the network or your credentials, and actions such as stop
+and terminate still ask you to confirm. For a whole window restyled this way, see
+[`examples/configs/classic-desktop`](examples/configs/classic-desktop/init.lua). `clouddeck docs`
+writes the full reference next to your config.
+
 - **Layout, columns, saved views, inspector sections, theme and key bindings**
   all live in that one file.
 - **Live.** Save the file and the window updates. A mistake keeps the last working
