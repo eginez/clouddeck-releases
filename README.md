@@ -2,8 +2,8 @@
 
 **Your AWS and Google Cloud instances in one window.**
 
-Search, inspect, start and stop machines across both clouds and many regions,
-in a fast native desktop app. Reshape the window with a short Lua file that you,
+Search, inspect, start and stop machines across both clouds, many accounts and
+many regions, in a fast native desktop app. Reshape the window with a short Lua file that you,
 or your coding agent, can edit.
 
 It runs on macOS (Apple silicon), Linux (x86_64) and, as a preview, Windows
@@ -28,13 +28,21 @@ downloaded by hand, open System Settings → Privacy & Security and choose Open 
 The Homebrew cask does this for you.
 
 Want to look around first? Run `clouddeck --demo` for fake data and no cloud account.
+It uses the default window, not your `init.lua`.
 
 ## Many providers, one table
 
 Most consoles show you one cloud, one account and one region at a time.
-CloudDeck shows an AWS account and a Google Cloud project together, across the
-regions you choose. Switch account or project with ⌘P (Ctrl+P on Linux and
-Windows). Showing several accounts at once is what we are building next.
+CloudDeck shows all the AWS accounts and Google Cloud projects you tick together,
+across the regions you choose. Add or remove accounts with ⌘P (Ctrl+P on Linux and
+Windows).
+
+- **You can see whose machine it is.** Every row names its account, and so do
+  confirmations. Search with `account:prod`.
+- **Failures are visible.** If an account can't be listed, the status bar says so, and
+  the last good rows stay, marked with their age.
+- **Estimated hourly price** for AWS instances: add the `price_hour` column or search
+  `price_hour:>0.5`. It is the on-demand rate, without discounts, disks or traffic.
 
 - **Providers are plugins.** AWS and Google Cloud ship as built-in extensions
   and load at the same time. An instance from either cloud lands in the same
@@ -148,6 +156,10 @@ Panels can't reach your files, the network or your credentials, and actions such
 and terminate still ask you to confirm. For a whole window restyled this way, see
 [`examples/configs/classic-desktop`](examples/configs/classic-desktop/init.lua). `clouddeck docs`
 writes the full reference next to your config.
+
+Two more examples: [`accounts-panel`](examples/configs/accounts-panel/init.lua) lists every account
+with buttons to act on it, and [`running-cost`](examples/configs/running-cost/init.lua) adds up the
+estimated hourly price by team.
 
 - **Layout, columns, saved views, inspector sections, theme and key bindings**
   all live in that one file.

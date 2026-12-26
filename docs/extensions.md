@@ -12,7 +12,7 @@ you build against:
 
 ```toml
 [dependencies]
-clouddeck-extension-api = { git = "https://github.com/eginez/clouddeck", tag = "extension-api-v10" }
+clouddeck-extension-api = { git = "https://github.com/eginez/clouddeck", tag = "extension-api-v16" }
 ```
 
 - There is one tag per API version: `extension-api-v<N>`, where `<N>` is `API_VERSION` in
@@ -36,6 +36,21 @@ kinds, list, describe, console_url, fields, inspector) is required and is the su
 `Provider::actions()` and `Provider::pricing()` return `None` by default, and the host then behaves as
 if the provider had no sign-in, no settings, no actions and no prices. Return `Some(self)` from those accessors to opt in.
 
+A row is identified by its provider, its connection and its resource id, so two connections may list
+the same id. The host runs a row's actions on that connection, and Open in Console asks
+`console_url` for it; return `None` when there is no page, and the host says so.
+
+`Connection::account_id` is optional. Set it to the cloud's stable id of the account a connection
+reaches (an account number, a project id) when you know it without a network call. The host shows a
+resource that several connections with one id list only once, and names all of them. Leave it out
+and every connection's rows are shown.
+
+The host also tells a person which account each row came from: the `account` field, built from the
+connection's `display_name` and `account_id` (or its `id` where those do not tell two accounts
+apart). It is the table's Account column, the `account:` search term and what confirmations show,
+so a provider declares nothing for it. `account` is a reserved field id: the host ignores a
+declaration of it and replaces any value a row carries.
+
 `Actions` exposes `actions`, `prefill`, `options`, `validate` and `run` using request structs
 (`PrefillRequest`, `OptionsRequest`, `ValidateRequest`, `RunRequest`) and returning `RunOutcome`
 (`Single(ActionOutput)` or `Batch(Vec<ActionResult>)`). Because `Extension::provider(id)` returns a
@@ -50,7 +65,8 @@ Linux"). For instance types the choice id is the instance type name, which is th
 launch form uses. `PricingRequest` carries the connection, the kind and, when prices differ by
 region, the region. Leave out choices you have no price for; a provider that quotes no prices keeps
 `pricing()` as `None`, and the form then shows no price. An error means no prices, never a
-placeholder.
+placeholder. Return an error when a fetch fails, not an empty map: the host stores an empty map like
+any other answer, but asks again a few minutes after an error.
 
 The host owns the cache, so a provider keeps none. Prices are stored under the host's data directory
 per provider, connection, region and kind, and are good for seven days. A fresh entry is served with
@@ -60,6 +76,26 @@ option's detail text (for example `$0.0416/hr`) for every option whose value has
 fetch for a key happens while the form loads that argument's options; if it fails the options show
 without prices.
 
+`Pricing::resource_prices(cx, &ResourcePricingRequest)` answers what listed resources cost, for the
+`price_hour`, `price_currency` and `price_basis` fields the host puts on rows. The request holds the
+`PricingRequest` (`scope`), the rows exactly as `list` returned them (`resources`) and what `prices`
+returned for that scope from the host's cache (`prices`). Return a `Price` per resource id, stating
+the running rate and, in `basis`, what it assumes. Only the provider knows how a resource is billed,
+so leave out every one it would have to guess, such as a licensed platform, dedicated tenancy or
+spot; keep whatever `list` must record to decide that in the row's own prefixed fields. The host
+asks only when a column, search, sort or panel uses a price, after the rows are shown, once per
+connection and region. The method is optional: by default it is unsupported, and the rows stay
+blank.
+
+### Declaring what is particular to your cloud
+
+Two optional declarations tell CloudDeck about label keys and inspector sections of your own:
+
+- `KindInfo::system_label_prefixes` lists the prefixes of the label keys your cloud sets itself.
+  Those labels are shown on the resource but are not offered as search fields.
+- `InspectorSectionDef::pairs` names a List field whose entries are maps with `key` and `value`
+  text. The section lists those pairs under its title, with their count, instead of rows.
+
 ## Boundary format
 
 - Requests and responses cross `clouddeck_call` as MessagePack in the map form with field names
@@ -68,7 +104,7 @@ without prices.
 - Fields are named on the wire, so unknown fields are ignored and missing fields take their serde
   default. `#[serde(skip_serializing_if)]`, `#[serde(flatten)]`, `#[serde(untagged)]` and tagged
   enums all work on types that cross the boundary.
-- Host and extension are built against the same `API_VERSION`, which is 11 for this format.
+- Host and extension are built against the same `API_VERSION`, which is 16 for this format.
   Manifests and host state files are still JSON and TOML and are unaffected.
 - Rows cross the boundary as `Resource` (`id`, `name`, `state`, `region`, `location`, `created`,
   `labels` and `fields: BTreeMap<FieldId, Value>`). `Browse::describe` returns a `Resource` and
@@ -77,6 +113,18 @@ without prices.
   A field id is either a Resource header name, a common field of a common kind, or prefixed with
   the provider id and a dot, for example `aws.vpc`. The host refuses a provider whose kind or field
   ids break these rules, naming the id.
+
+## Failures and account status
+
+CloudDeck shows each account's state from two things the provider already reports:
+`Auth::auth_status` and the `ErrorKind` of the failures in `ListResult`. A failure's `cell`
+names the region it concerns; an empty `cell` means the whole account.
+
+- `message` is shown as it is. Leave it as `ErrorKind::default_message` (`ProviderError::of`)
+  to get CloudDeck's general wording, which names `ProviderInfo::name`.
+- `missing_permission` is optional. Set it on a `Permission` failure when the cloud says which
+  permission was lacking, and CloudDeck offers to show it.
+- A region that is not enabled for the account is not a failure: leave it out of `failures`.
 
 ## Loading
 
@@ -197,8 +245,21 @@ Dimension {
             default: false,
         },
     ],
+    status: ListStatus::Current,
 }
 ```
+
+`status` says how far the list can be trusted. A provider that has to ask a service for it returns
+what it has at once with `Refreshing`, and the app asks again until the answer is in; it returns
+`Incomplete` with the reason when the list may be missing values. `dimensions()` should not wait for
+the network. CloudDeck saves the last `Current` list for each connection and shows its values while a
+later answer is `Refreshing`, `Incomplete` or an error, so a provider does not need to keep its own.
+
+The `ArgOptions` that `Actions::options` returns for a dynamic choice carry the same `status`, with
+the same meaning. `options()` should not wait for the network when it can return a list at once with
+`Refreshing`; the launch form asks again while the list is `Refreshing`, keeps what the user picked,
+and shows the reason when it is `Incomplete`. Leaving `status` out means `Current`. CloudDeck does
+not save these lists.
 
 The selection key is the value id of a zone or a region, so `zone = [us-east1]` lists every zone in
 that region and `zone = [us-east1-b]` lists that one zone. Do not add a separate `region` dimension

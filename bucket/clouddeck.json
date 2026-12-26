@@ -1,5 +1,5 @@
 {
-    "version": "0.6.0",
+    "version": "0.7.0",
     "description": "Browse and manage AWS and Google Cloud instances",
     "homepage": "https://clouddeck.dev",
     "license": {
@@ -8,8 +8,8 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/eginez/clouddeck-releases/releases/download/v0.6.0/clouddeck-0.6.0-windows-x86_64.zip",
-            "hash": "73c118a799375beded70d25a540c9af9b764593bcb25602d4fd6b86dd57c3922"
+            "url": "https://github.com/eginez/clouddeck-releases/releases/download/v0.7.0/clouddeck-0.7.0-windows-x86_64.zip",
+            "hash": "0f26cd246d5fba2efb3fe009299a0192eecb13ebbb158a7c31807f106c63cab2"
         }
     },
     "bin": "clouddeck.exe",

@@ -19,7 +19,7 @@ On the Connect screen:
 
 Sign in from CloudDeck:
 
-1. Open `Switch Profile…` (⌘P) and choose `Connect to AWS…`.
+1. Open `Switch Profile…` (⌘P) and choose `Connect an account…`.
 2. Select the profile and choose `Sign in with browser`.
 3. Retry the load.
 
@@ -44,6 +44,29 @@ Identity checks need `sts:GetCallerIdentity`. If that call is denied, CloudDeck
 reports:
 
 > AWS identity access was denied. Verify sts:GetCallerIdentity permission.
+
+## A region is missing from the picker
+
+CloudDeck asks each profile which regions its account has enabled, with
+`ec2:DescribeRegions`. The permission is optional. It saves the answer and shows
+it at once next time, while asking again in the background. The first time, the
+picker shows a built-in list until the answer arrives.
+
+If the call is denied, takes too long or fails, the picker says `This list may
+be incomplete` and why, and keeps the saved list, or the built-in one, which has
+no opt-in regions. Grant `ec2:DescribeRegions` to see every enabled region.
+The launch form shows the same note under its region choice; it does not use the
+saved list, so while the call fails it offers the built-in one.
+
+A region your account has not enabled may refuse a listing as if your sign-in
+had expired. CloudDeck asks `ec2:DescribeRegions` about it and leaves the region
+out when the account has not opted in. Without that permission, the account shows
+`sign-in expired`; untick the region, or grant the permission.
+
+A region marked `(not enabled)` is one you selected earlier that the account no
+longer has enabled. Untick it, or enable the region for the account. Choosing
+all regions follows the account's list as it changes; a selection of particular
+regions does not gain new ones.
 
 ## Missing region
 
